@@ -46,3 +46,20 @@ def shorten():
         conn.close()
 
     return jsonify(short_url=request.host_url + code), 201
+
+@app.get("/<code>")
+def follow(code):
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT long_url FROM urls WHERE short_code = ?", (code,)
+        ).fetchone()
+        if row is None:
+            abort(404)
+        conn.execute(
+            "UPDATE urls SET clicks = clicks + 1 WHERE short_code = ?", (code,)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return redirect(row["long_url"], code=302)
