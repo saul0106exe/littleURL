@@ -9,7 +9,7 @@ def connect(path="urls.db"):
 def init_db():
     conn =  connect()
     conn.execute("""
-        CREATE TABLE IF NOT EXIST urls (
+        CREATE TABLE IF NOT EXISTS urls (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             short_code TEXT UNIQUE NOT NULL,
             long_url TEXT NOT NULL,
