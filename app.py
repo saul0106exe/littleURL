@@ -9,3 +9,4 @@ from db import connect, init_db
 app = Flask(__name__)
 init_db()
 
+def is_valid_url(url):
