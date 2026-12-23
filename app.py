@@ -17,3 +17,32 @@ def is_valid_url(url):
     except ValueError:
         return False
     return parts.scheme in ("http", "https") and bool(parts.netloc)
+
+@app.post("/shorten")
+def shorten():
+    data = request.get_json(silent=True)
+    long_url = data.get("url") if isinstance(data, dict) else None
+
+    if not is_valid_url(long_url):
+        return jsonify(error="Invalid URL: Please send valid http(s) URL"), 400
+
+    conn = connect()
+    try:
+        while True:
+            code = make_code()
+
+            try:
+                conn.execute(
+                    "INSERT INTO urls (short_code, long_url) VALUES (?, ?)",
+                    (code,long_url),
+                )
+                conn.commit()
+                break
+
+            except sqlite3.IntegrityError:
+                continue
+
+    finally:
+        conn.close()
+
+    return jsonify(short_url=request.host_url + code), 201
