@@ -11,5 +11,21 @@
     <button>Shorten</button>
   </form>
   <p id="result"></p>
+
+  <script>
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const response = await fetch("/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: document.getElementById("url").value }),
+      });
+      const data = await response.json();
+      result.textContent = response.ok ? data.short_url : data.error;
+    });
+  </script>
 </body>
 </html>
