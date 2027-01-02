@@ -65,10 +65,12 @@ def follow(code):
     conn = connect()
     try:
         row = conn.execute(
-            "SELECT long_url FROM urls WHERE short_code = ?", (code,)
+            "SELECT long_url, expire_at FROM urls WHERE short_code = ?", (code,)
         ).fetchone()
         if row is None:
             abort(404)
+        if row["expires_at"] is not None and row["expires_at"] <= time.time():
+            abort(410)
         conn.execute(
             "UPDATE urls SET clicks = clicks + 1 WHERE short_code = ?", (code,)
         )
