@@ -33,3 +33,7 @@ def test_expired_link(monkeypatch):
     two_days_later = time.time() + 2 * 24 * 60 * 60
     monkeypatch.setattr("app.time.time", lambda: two_days_later)
     assert client.get("/" + code).status_code == 410
+
+def test_rejects_bad_days():
+    bad = {"url": "https://example.com", "days": -1}
+    assert client.post("/shorten", json=bad).status_code == 400
