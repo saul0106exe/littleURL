@@ -65,7 +65,7 @@ def follow(code):
     conn = connect()
     try:
         row = conn.execute(
-            "SELECT long_url, expire_at FROM urls WHERE short_code = ?", (code,)
+            "SELECT long_url, expires_at FROM urls WHERE short_code = ?", (code,)
         ).fetchone()
         if row is None:
             abort(404)
