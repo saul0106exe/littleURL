@@ -14,6 +14,7 @@ def init_db():
             short_code TEXT UNIQUE NOT NULL,
             long_url TEXT NOT NULL,
             clicks INTEGER NOT NULL DEFAULT 0
+            expires_at INTEGER
         )
     """
     )
