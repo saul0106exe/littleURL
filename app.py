@@ -67,3 +67,17 @@ def follow(code):
     finally:
         conn.close()
     return redirect(row["long_url"], code=302)
+
+@app.get("/stats/<code>")
+def stats(code):
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT short_code, long_url, clicks FROM urls WHERE short_code = ?",
+            (code,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        abort(404)
+    return jsonify(dict(row))
