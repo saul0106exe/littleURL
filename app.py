@@ -1,4 +1,6 @@
 import sqlite3
+import time
+
 from urllib.parse import urlparse
 
 from flask import Flask, abort, jsonify, redirect, request, render_template
@@ -30,6 +32,13 @@ def shorten():
     if not is_valid_url(long_url):
         return jsonify(error="Invalid URL: Please send valid http(s) URL"), 400
 
+    days = data.get("days")
+    expires_at = None
+    if days is not None:
+        if type(days) is not int or not 1 <= days <= 365:
+            return jsonify(error="days must be a whole number from 1 to 365"), 400
+        expires_at = int(time.time()) + days * 24 * 60 * 60
+
     conn = connect()
     try:
         while True:
@@ -37,8 +46,8 @@ def shorten():
 
             try:
                 conn.execute(
-                    "INSERT INTO urls (short_code, long_url) VALUES (?, ?)",
-                    (code,long_url),
+                    "INSERT INTO urls (short_code, long_url, expires_at) VALUES (?, ?, ?)",
+                    (code,long_url,expires_at),
                 )
                 conn.commit()
                 break
