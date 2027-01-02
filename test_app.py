@@ -16,3 +16,10 @@ def test_rejects_bad_url():
 
 def test_unknown_code():
     assert client.get("/nope").status_code == 404
+
+def test_stats_counts_clicks():
+    made = client.post("/shorten", json={"url": "https://example.com"})
+    code = made.get_json()["short_url"].split("/")[-1]
+    client.get("/" + code)
+    client.get("/" + code)
+    assert client.get("/stats/" + code).get_json()["clicks"] == 2
