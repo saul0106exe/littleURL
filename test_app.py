@@ -1,4 +1,5 @@
 from app import app
+import time
 
 client = app.test_client()
 
@@ -23,3 +24,12 @@ def test_stats_counts_clicks():
     client.get("/" + code)
     client.get("/" + code)
     assert client.get("/stats/" + code).get_json()["clicks"] == 2
+
+def test_expired_link(monkeypatch):
+    made = client.post("/shorten", json={"url": "https://example.com", "days": 1})
+    code = made.get_json()["short_url"].split("/")[-1]
+    assert client.get("/" + code).status_code == 302
+
+    two_days_later = time.time() + 2 * 24 * 60 * 60
+    monkeypatch.setattr("app.time.time", lambda: two_days_later)
+    assert client.get("/" + code).status_code == 410
