@@ -13,7 +13,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             short_code TEXT UNIQUE NOT NULL,
             long_url TEXT NOT NULL,
-            clicks INTEGER NOT NULL DEFAULT 0
+            clicks INTEGER NOT NULL DEFAULT 0,
             expires_at INTEGER
         )
     """
